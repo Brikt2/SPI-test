@@ -18,16 +18,27 @@
 #define TYPE SK6812_STRIP_RGBW
 #define DMX_CHANNELS 512
 #define UART_ENHET "/dev/serial0" //velger mellom standard mini-UART og den bra uarten jeg fikk ved å skru av bluetooth.
-#define FREKVENS 685714
-#define PAUSETID 100
+#define SYMBOLS_PER_BIT 4
+#define T0H_NS 300
+#define T0L_NS 950
+#define T1H_NS 650
+#define T1L_NS 600
+#define FREKVENS 800000
+#define PAUSETID 300
+
 
 
 static volatile sig_atomic_t running = 1; //definere en varianbel for å bestemme om programme skal fortsette å kjøre, sånn at vi kan lytte etter ctrl+c senere i programmet.
 
 static ws2811_t ledstring = { //ws2811_t er en struktert struct som er lagd for å kunne lagre all infoen proggrammet trenger om ledstripa på et sted.
-    .freq = FREKVENS, //signalfrekvensen skal være på 800.000 (det sto i dokmentasjonen)
+    .freq = FREKVENS, 
     .dmanum = 10, //sier at den skal bruke DMA-channel 10 når den skriver direkte til RAM for å spare på cpu-en
     .reset_us = PAUSETID,
+    .symbols_per_bit = SYMBOLS_PER_BIT,
+    .t0h_ns = T0H_NS,
+    .t0l_ns = T0L_NS,
+    .t1h_ns = T1H_NS,
+    .t1l_ns = T1L_NS,
     .symbols_per_bit = 4,
     .channel = {
         [0] = { //channel 1 av 2, vi kan bruke to separate channels til å styre to striper med ulike innstillinger, så lenge bitraten er lik.

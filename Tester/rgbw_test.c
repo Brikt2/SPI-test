@@ -130,9 +130,6 @@ static inline void send_bit(uint8_t bit)
 
 
 
-// --------------------------------------------------
-// SEND ÉN BYTE, MSB FØRST
-// --------------------------------------------------
 
 static void send_byte(uint8_t value)
 {
@@ -169,10 +166,6 @@ static void send_frame(
 }
 
 
-// --------------------------------------------------
-// GJENTA RAMME FOR Å REDUSERE RISIKO FOR AVBRUDD
-// --------------------------------------------------
-
 static void show_color(
     const char *name,
     uint8_t red,
@@ -192,9 +185,7 @@ static void show_color(
 }
 
 
-// --------------------------------------------------
-// MAIN
-// --------------------------------------------------
+
 
 int main(void)
 {
