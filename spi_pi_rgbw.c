@@ -15,7 +15,7 @@
 #define ANTALL_PIKSLER 60
 #define ANTALL_CHANNELS 4 //per piksel
 #define STYRKE 100
-#define TYPE SK6812_STRIP_RGBW
+#define TYPE WS2814B_STRIP_RGBW
 #define DMX_CHANNELS 512
 #define UART_ENHET "/dev/serial0" //velger mellom standard mini-UART og den bra uarten jeg fikk ved å skru av bluetooth.
 #define SYMBOLS_PER_BIT 4
@@ -39,13 +39,12 @@ static ws2811_t ledstring = { //ws2811_t er en struktert struct som er lagd for 
     .t0l_ns = T0L_NS,
     .t1h_ns = T1H_NS,
     .t1l_ns = T1L_NS,
-    .symbols_per_bit = 4,
     .channel = {
         [0] = { //channel 1 av 2, vi kan bruke to separate channels til å styre to striper med ulike innstillinger, så lenge bitraten er lik.
             .gpionum = LED_PIN, // henter konstanten på hvilken gpiopin teipen er tilkoblet.
             .count = ANTALL_PIKSLER, //henter konstanten på hvor mange piksler den skal sende signal til
             .invert = 0, //Vi trenger ikke invertere
-            .brightness = STYRKE, //1-100 hvor mye lys skal den gi på maks, legges som et ekstra regnelag etter at den opprinnelige dmx-verdien er hentet.
+            .brightness = STYRKE*2,55 //1-100 omregnet til 0-255, hvor mye lys skal den gi på maks, legges som et ekstra regnelag etter at den opprinnelige dmx-verdien er hentet.
             .strip_type = TYPE, //fargerekkefølge
             
         },
@@ -119,7 +118,7 @@ static void oppdater_led(const uint8_t dmx[]) //Funksjonen tar et array av 8-bit
 {
     for (int i = 0; i < ANTALL_PIKSLER; i++) { // en løkke som itererer gjennok alle leds og fordeler 24 bit til hver
 
-        int startkanal = i * ANTALL_CHANNELS; //første kanal for en piksel blir i * 3
+        int startkanal = i * ANTALL_CHANNELS; //første kanal for en piksel blir i * 3/4
 
         uint8_t farge_1   = dmx[startkanal]; // definerer et 8-bits heltall som får verdien fra startkanalen i dmx-arrayet
         uint8_t farge_2 = dmx[startkanal + 1]; //definerer et 8-bits heltall som får verdien fra kanalen etter startkanalen i dmx-arrayet
@@ -127,10 +126,10 @@ static void oppdater_led(const uint8_t dmx[]) //Funksjonen tar et array av 8-bit
         uint8_t farge_4  = dmx[startkanal + 3]; //definerer et 8-bits heltall som får verdien fra kanalen tre kanaler etter startkanalen i dmx-arrayet
         if (ANTALL_CHANNELS==4){
             uint32_t farge = //konstruerer et 32-bits heltall av fargeverdier
-                ((uint32_t)farge_1<< 24) | //rød starter 24 bits telt bakfra
-                ((uint32_t)farge_2 << 16) | //grønn starter 16 bits telt bakfra
-                ((uint32_t)farge_3 << 8) | //blått starter 8 bits telt bakfra
-                (uint32_t)farge_4; //Hvit starter helt til høyre
+                ((uint32_t)farge_4 << 24) | // W
+                ((uint32_t)farge_1 << 16) | // R
+                ((uint32_t)farge_2 << 8)  | // G
+                (uint32_t)farge_3;          // B
 
             ledstring.channel[0].leds[i] = farge; //lagrer verdiene inn i ledstring, sammen med konfingen av ledstripa. Velger channel 1 (indeks 0), av 2 i ledstring. Lagrer det til i i arrayet med ledverdier.
     
