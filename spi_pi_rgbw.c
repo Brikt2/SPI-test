@@ -44,7 +44,7 @@ static ws2811_t ledstring = { //ws2811_t er en struktert struct som er lagd for 
             .gpionum = LED_PIN, // henter konstanten på hvilken gpiopin teipen er tilkoblet.
             .count = ANTALL_PIKSLER, //henter konstanten på hvor mange piksler den skal sende signal til
             .invert = 0, //Vi trenger ikke invertere
-            .brightness = STYRKE*2,55 //1-100 omregnet til 0-255, hvor mye lys skal den gi på maks, legges som et ekstra regnelag etter at den opprinnelige dmx-verdien er hentet.
+            .brightness = (STYRKE * 255u / 100u), //1-100 omregnet til 0-255, hvor mye lys skal den gi på maks, legges som et ekstra regnelag etter at den opprinnelige dmx-verdien er hentet.
             .strip_type = TYPE, //fargerekkefølge
             
         },
